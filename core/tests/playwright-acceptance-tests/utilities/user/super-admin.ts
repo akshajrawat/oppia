@@ -22,6 +22,7 @@ import testConstants from '../common/test-constants';
 import {showMessage} from '../common/show-message';
 
 const adminPageRolesTab = testConstants.URLs.AdminPageRolesTab;
+const adminPageMiscTab = testConstants.URLs.AdminPageMiscTab;
 
 const topicManagerRole = testConstants.Roles.TOPIC_MANAGER;
 
@@ -44,6 +45,11 @@ const selectTopicForAssignmentSelector = '.e2e-test-select-topic';
 
 const justifyContentDiv = 'div.justify-content-between';
 const userRoleDescriptionSelector = '.oppia-user-role-description';
+
+const saveAutogenerationToggleButtonSelector =
+  '.e2e-test-save-autogeneration-toggle-button';
+const enableAutogenerationToggleSelector =
+  '.e2e-test-cloud-service-autogeneration-toggle';
 
 export class SuperAdmin extends LoggedInUser {
   /**
@@ -128,6 +134,42 @@ export class SuperAdmin extends LoggedInUser {
       }
     }
     throw new Error(`User does not have the "${role}" role!`);
+  }
+
+  /**
+   * Navigates to the Admin Page Misc Tab.
+   */
+  async navigateToAdminPageMiscTab(): Promise<void> {
+    await this.goto(adminPageMiscTab);
+  }
+
+  /**
+   * Enables text-to-speech synthesis for Oppia voiceovers using a cloud
+   * service.
+   */
+  async enableTextToSpeechSynthesisUsingCloudService(): Promise<void> {
+    await this.navigateToAdminPageMiscTab();
+    await this.scrollToBottomOfPage();
+    await this.expectElementToBeVisible(enableAutogenerationToggleSelector);
+    await this.expectElementToBeVisible(saveAutogenerationToggleButtonSelector);
+    if (this.isViewportAtMobileWidth()) {
+      // On mobile viewports, the Azure controls card and its heading
+      // intercept pointer events at the positions of the toggle and the
+      // save button, so coordinate-based clicks never reach them. Clicking
+      // them through the DOM (the toggle via its underlying checkbox input)
+      // triggers the same handlers reliably.
+      await this.page
+        .locator(`${enableAutogenerationToggleSelector} input`)
+        .evaluate(element => (element as HTMLElement).click());
+      await this.page
+        .locator(saveAutogenerationToggleButtonSelector)
+        .evaluate(element => (element as HTMLElement).click());
+    } else {
+      await this.clickOnElementWithSelector(enableAutogenerationToggleSelector);
+      await this.clickOnElementWithSelector(
+        saveAutogenerationToggleButtonSelector
+      );
+    }
   }
 
   /**
